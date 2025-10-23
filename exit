@@ -1,0 +1,24 @@
+[1mdiff --git a/config/settings/local.py b/config/settings/local.py[m
+[1mindex 8a6c48c..a545f65 100644[m
+[1m--- a/config/settings/local.py[m
+[1m+++ b/config/settings/local.py[m
+[36m@@ -63,7 +63,8 @@[m [mif env("USE_DOCKER") == "yes":[m
+     INTERNAL_IPS += [".".join([*ip.split(".")[:-1], "1"]) for ip in ips][m
+     # RunServerPlus[m
+     # ------------------------------------------------------------------------------[m
+[31m-    # This is a custom setting for RunServerPlus to fix reloader issue in Windows docker environment[m
+[32m+[m[32m    # This is a custom setting for RunServerPlus to fix reloader issue in Windows[m[41m [m
+[32m+[m[32m    # docker environment[m
+     # Werkzeug reloader type [auto, watchdog, or stat][m
+     RUNSERVERPLUS_POLLER_RELOADER_TYPE = "stat"[m
+     # If you have CPU and IO load issues, you can increase this poller interval e.g) 5[m
+[36m@@ -71,7 +72,8 @@[m [mif env("USE_DOCKER") == "yes":[m
+ [m
+ # django-extensions[m
+ # ------------------------------------------------------------------------------[m
+[31m-# https://django-extensions.readthedocs.io/en/latest/installation_instructions.html#configuration[m
+[32m+[m[32m# https://django-extensions.readthedocs.io/en/latest/[m
+[32m+[m[32m# installation_instructions.html#configuration[m
+ INSTALLED_APPS += ["django_extensions"][m
+ [m
+ # Your stuff...[m
