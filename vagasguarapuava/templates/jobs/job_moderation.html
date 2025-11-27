@@ -9,241 +9,277 @@
 {% block extra_head %}
   <style>
     body {
-      background: linear-gradient(135deg, #0f766e 0%, #164e63 60%, #0c4a6e 100%);
+      background: linear-gradient(135deg, #0f766e 0%, #164e63 50%, #0c4a6e 100%);
       min-height: 100vh;
       color: #ecfdf5;
     }
 
+    /* Card glass principal */
     .glass-card {
-      background: rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 20px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
       overflow: hidden;
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 2rem auto;
     }
 
+    /* Header com destaque vermelho para moderação */
     .header {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.7), rgba(220, 38, 38, 0.7));
-      padding: 1.6rem 2rem;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.25));
+      padding: 1.5rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.3);
     }
 
     .header h2 {
       margin: 0;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ecfdf5;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
     .badge-count {
-      background: rgba(255, 255, 255, 0.25);
-      color: white;
+      background: rgba(239, 68, 68, 0.3);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
       padding: 0.5rem 1.2rem;
       border-radius: 12px;
       font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    /* Substitua o bloco de estilos da tabela pelos estilos abaixo */
-
-    table {
-      margin: 0;
-      font-size: 0.94rem;
-    }
-
-    thead {
-      background: rgba(239, 68, 68, 0.55);
-      color: white;
-    }
-
-    thead th {
-      border: none;
-      font-weight: 600;
-      padding: 1rem 0.8rem;
       font-size: 0.9rem;
     }
 
-    /* FUNDO VERDE COM ALTO CONTRASTE - AGORA TOTALMENTE LEGÍVEL */
+    /* Tabela glass - CORREÇÕES AQUI */
+    .table-responsive {
+      padding: 1.5rem;
+    }
+
+    .table {
+      --bs-table-bg: transparent !important;
+      --bs-table-color: #ecfdf5 !important;
+      --bs-table-border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    table {
+      margin: 0;
+      font-size: 0.9rem;
+      background: transparent !important;
+    }
+
+    thead {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-radius: 12px;
+    }
+
+    thead th {
+      border: none !important;
+      font-weight: 600;
+      padding: 1rem 0.9rem;
+      font-size: 0.85rem;
+      color: #a7f3d0 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: transparent !important;
+    }
+
+    /* Linhas da tabela com glass effect */
     tbody tr {
-      background: rgba(16, 185, 129, 0.18) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
       transition: all 0.3s ease;
-      color: #ecfdf5 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     tbody tr:hover {
-      background: rgba(16, 185, 129, 0.32) !important;
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      background: rgba(255, 255, 255, 0.13) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     }
 
     tbody td {
-      padding: 1.1rem 0.8rem;
+      padding: 1rem 0.9rem;
       vertical-align: middle;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      border: none !important;
       color: #ecfdf5 !important;
-      background: rgba(16, 185, 129, 0.18) !important;
+      background: transparent !important;
     }
 
-    /* Linhas inativas: verde bem suave, mas ainda legível */
+    /* Linhas inativas com opacidade reduzida */
     tbody tr.table-inactive {
-      background: rgba(16, 185, 129, 0.08) !important;
-      opacity: 0.85;
-    }
-
-    tbody tr.table-inactive td {
-      background: rgba(16, 185, 129, 0.08) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      opacity: 0.7;
     }
 
     tbody tr.table-inactive:hover {
-      background: rgba(16, 185, 129, 0.18) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      opacity: 0.85;
     }
 
-    tbody tr.table-inactive:hover td {
-      background: rgba(16, 185, 129, 0.18) !important;
+    /* Forçar cores específicas para sobrescrever Bootstrap */
+    .table> :not(caption)>*>* {
+      background: transparent !important;
+      color: #ecfdf5 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.1) !important;
     }
 
-    /* Textos com alto contraste */
+    .table-hover>tbody>tr:hover>* {
+      --bs-table-accent-bg: rgba(255, 255, 255, 0.13) !important;
+      background: rgba(255, 255, 255, 0.13) !important;
+      color: #ecfdf5 !important;
+    }
+
+    /* Título da vaga */
     .job-title {
-      font-weight: 700;
-      color: #ecfdf5;
+      font-weight: 600;
+      color: #a7f3d0;
       text-decoration: none;
+      transition: all 0.2s ease;
     }
 
     .job-title:hover {
-      color: #ffffff;
+      color: #6ee7b7;
       text-decoration: underline;
     }
 
+    /* Informações da empresa */
     .company-name {
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .company-email {
-      color: #a7f3d0;
-      font-size: 0.88rem;
-      opacity: 0.9;
-    }
-
-    /* Textos com alto contraste */
-    .job-title {
-      font-weight: 700;
       color: #ecfdf5;
-      text-decoration: none;
-    }
-
-    .job-title:hover {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-
-    .company-name {
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
     }
 
     .company-email {
-      color: #a7f3d0;
-      font-size: 0.88rem;
-      opacity: 0.9;
+      color: rgba(236, 253, 245, 0.7);
+      font-size: 0.8rem;
     }
 
+    /* Badges de status */
     .badge-status {
-      padding: 0.45rem 0.9rem;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      display: inline-block;
     }
 
     .badge-active {
-      background: rgba(34, 197, 94, 0.6);
-      color: white;
+      background: rgba(34, 197, 94, 0.25);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
     }
 
     .badge-inactive {
-      background: rgba(156, 163, 175, 0.6);
-      color: white;
+      background: rgba(156, 163, 175, 0.25);
+      border: 1px solid rgba(156, 163, 175, 0.4);
+      color: #d1d5db;
     }
 
     .badge-type {
-      background: rgba(99, 102, 241, 0.6);
-      color: white;
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #c7d2fe;
     }
 
+    /* Botões glass */
     .btn-sm-glass {
       padding: 0.5rem 1rem;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       border-radius: 10px;
       font-weight: 600;
-      min-width: 68px;
+      min-width: 70px;
+      transition: all 0.3s ease;
     }
 
     .btn-edit {
-      background: rgba(251, 191, 36, 0.35);
-      border: 1.5px solid rgba(251, 191, 36, 0.6);
-      color: #ffffff;
+      background: rgba(251, 191, 36, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
     }
 
     .btn-edit:hover {
-      background: rgba(251, 191, 36, 0.6);
+      background: rgba(251, 191, 36, 0.4);
+      color: white;
       transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.25);
     }
 
     .btn-delete {
-      background: rgba(239, 68, 68, 0.45);
-      border: 1.5px solid rgba(239, 68, 68, 0.7);
-      color: #ffffff;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
     }
 
     .btn-delete:hover {
-      background: #dc2626;
+      background: rgba(239, 68, 68, 0.45);
+      color: white;
       transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
     }
 
+    /* Paginação glass */
     .pagination {
-      margin: 2rem 0 1.5rem;
+      margin: 1.5rem 0;
       justify-content: center;
       gap: 0.5rem;
     }
 
     .page-link {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #ecfdf5;
-      border-radius: 12px !important;
-      padding: 0.6rem 1rem;
+      border-radius: 10px !important;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      transform: translateY(-2px);
     }
 
     .page-item.active .page-link {
-      background: #10b981;
-      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.35);
+      border-color: rgba(16, 185, 129, 0.5);
       color: white;
       font-weight: 700;
     }
 
+    .page-item.disabled .page-link {
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(236, 253, 245, 0.4);
+      cursor: not-allowed;
+    }
+
+    /* Estado vazio */
     .empty-state {
-      padding: 5rem 2rem;
+      padding: 4rem 2rem;
       text-align: center;
       color: rgba(236, 253, 245, 0.7);
     }
 
     .empty-state i {
-      font-size: 4.5rem;
-      opacity: 0.4;
-      margin-bottom: 1.2rem;
+      font-size: 3.5rem;
+      opacity: 0.5;
+      margin-bottom: 1rem;
     }
 
-    /* Responsivo - vira cards verdes */
+    .empty-state h4 {
+      color: #ecfdf5;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Responsivo - cards empilhados */
     @media (max-width: 992px) {
       .glass-card {
         margin: 1rem;
@@ -254,6 +290,15 @@
         flex-direction: column;
         text-align: center;
         gap: 1rem;
+        padding: 1.25rem 1.5rem;
+      }
+
+      .header h2 {
+        font-size: 1.3rem;
+      }
+
+      .table-responsive {
+        padding: 1rem;
       }
 
       thead {
@@ -262,38 +307,55 @@
 
       tbody tr {
         display: block;
-        margin-bottom: 1.2rem;
-        padding: 1.3rem;
-        background: rgba(16, 185, 129, 0.22) !important;
-        border-radius: 16px;
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        margin-bottom: 1rem;
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
       }
 
       tbody tr:hover {
-        background: rgba(16, 185, 129, 0.35) !important;
-        transform: translateY(-4px);
+        background: rgba(255, 255, 255, 0.15) !important;
+        transform: translateY(-3px);
+      }
+
+      tbody tr.table-inactive {
+        background: rgba(255, 255, 255, 0.04) !important;
+      }
+
+      tbody tr.table-inactive:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
       }
 
       tbody td {
         display: block;
         text-align: right;
-        padding: 0.5rem 0;
-        border: none;
+        padding: 0.6rem 0;
+        border: none !important;
+        background: transparent !important;
       }
 
       tbody td::before {
         content: attr(data-label);
         float: left;
-        font-weight: 700;
+        font-weight: 600;
         color: #a7f3d0;
         text-transform: uppercase;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         letter-spacing: 0.5px;
       }
 
       tbody td:last-child {
         text-align: center;
         margin-top: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+
+      .btn-sm-glass {
+        flex: 1;
+        max-width: 120px;
       }
     }
   </style>
@@ -327,7 +389,7 @@
                      class="job-title">{{ job.title|truncatechars:50 }}</a>
                 </td>
                 <td data-label="Empresa">
-                  <div class="company-name">{{ job.company.get_full_name|default:job.company.username }}</div>
+                  <div class="company-name">{{ job.company.name|default:job.company.username }}</div>
                   <div class="company-email">{{ job.company.email }}</div>
                 </td>
                 <td data-label="Tipo">
@@ -357,8 +419,9 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="7" class="empty-state">
+                <td colspan="7">
                   <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
                     <h4>Nenhuma vaga encontrada</h4>
                     <p>Tudo limpo por aqui!</p>
                   </div>
