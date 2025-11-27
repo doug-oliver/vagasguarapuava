@@ -87,9 +87,9 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "vagasguarapuava.users",
-    "vagasguarapuava.ads.apps.AdsConfig",
-    "vagasguarapuava.jobs.apps.JobsConfig",
-    "ads_inline",
+    "vagasguarapuava.ads",
+    "vagasguarapuava.jobs",
+    "vagasguarapuava.ads_inline",
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

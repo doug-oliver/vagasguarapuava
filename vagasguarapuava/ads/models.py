@@ -38,6 +38,7 @@ class Ad(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        app_label = "ads"
         verbose_name = "Anúncio"
         ordering = ["-is_active", "start_date"]
 

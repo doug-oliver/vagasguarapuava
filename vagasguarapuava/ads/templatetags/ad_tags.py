@@ -1,6 +1,8 @@
 # vagasguarapuava/ads/templatetags/ad_tags.py
-from ads.models import Ad
+
 from django import template
+
+from vagasguarapuava.ads.models import Ad
 
 register = template.Library()
 
