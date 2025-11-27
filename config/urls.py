@@ -10,7 +10,7 @@ from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework.authtoken.views import obtain_auth_token
 
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
+    path("home/", TemplateView.as_view(template_name="pages/home.html"), name="home"),
     path(
         "about/",
         TemplateView.as_view(template_name="pages/about.html"),
@@ -21,7 +21,7 @@ urlpatterns = [
     # User management
     path("users/", include("vagasguarapuava.users.urls", namespace="users")),
     path("accounts/", include("allauth.urls")),
-    path("jobs/", include("vagasguarapuava.jobs.urls")),
+    path("", include("vagasguarapuava.jobs.urls")),
     # config/urls.py
     path("ads/", include("vagasguarapuava.ads.urls", namespace="ads")),
     path("ads-inline/", include("ads_inline.urls", namespace="ads_inline")),

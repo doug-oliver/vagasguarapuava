@@ -84,6 +84,10 @@
       color: rgba(236, 253, 245, 0.97);
     }
 
+    .text-emerald-light {
+      color: #a7f3d0;
+    }
+
     .divider-soft {
       border: none;
       height: 1px;
@@ -104,6 +108,7 @@
       display: inline-flex;
       align-items: center;
       gap: 14px;
+      text-decoration: none;
     }
 
     .btn-apply:hover {
@@ -136,6 +141,14 @@
       color: white;
     }
 
+    .text-muted {
+      color: rgba(236, 253, 245, 0.7) !important;
+    }
+
+    .opacity-90 {
+      opacity: 0.9;
+    }
+
     @media (max-width: 768px) {
       .header-glass {
         padding: 2rem 1.5rem;
@@ -159,6 +172,46 @@
         gap: 1.2rem;
         font-size: 0.92rem;
       }
+
+      .glass-card .p-5 {
+        padding: 2rem !important;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .job-detail-container {
+        padding: 1rem 0.5rem;
+      }
+
+      .header-glass {
+        padding: 1.5rem 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .header-glass h1 {
+        font-size: 1.6rem;
+      }
+
+      .company-name {
+        font-size: 1.1rem;
+      }
+
+      .meta-info {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .btn-apply {
+        font-size: 1rem;
+        padding: 1rem 2rem;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .description-glass {
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+      }
     }
   </style>
 {% endblock extra_head %}
@@ -172,9 +225,9 @@
             <h1>{{ job.title }}</h1>
             <div class="company-name mb-3">{{ job.company.username }}</div>
             <div class="meta-info">
-              <span>Guarapuava e região</span>
-              <span>Postado em {{ job.created_at|date:"d/m/Y" }}</span>
-              <span>{{ job.views_count }} visualizações</span>
+              <span><i class="fas fa-map-marker-alt me-2"></i>Guarapuava e região</span>
+              <span><i class="fas fa-calendar me-2"></i>Postado em {{ job.created_at|date:"d/m/Y" }}</span>
+              <span><i class="fas fa-eye me-2"></i>{{ job.views_count }} visualizações</span>
             </div>
           </div>
           <!-- Card Principal -->
@@ -189,14 +242,20 @@
               <div class="text-center my-5">
                 <h3 class="mb-4 text-emerald-light">Pronto para se candidatar?</h3>
                 <a href="mailto:{{ job.email_contact }}?subject=Candidatura%20-%20{{ job.title|urlencode }}"
-                   class="btn btn-apply shadow-lg">Enviar Currículo para {{ job.email_contact }}</a>
+                   class="btn btn-apply shadow-lg">
+                  <i class="fas fa-paper-plane"></i>
+                  Enviar Currículo para {{ job.email_contact }}
+                </a>
               </div>
-              <!-- Divisor estilizado (sem inline style) -->
+              <!-- Divisor estilizado -->
               <hr class="divider-soft" />
               <!-- Rodapé -->
               <div class="text-center pt-2">
                 <p class="mb-4 text-muted opacity-90">Seus dados são enviados diretamente à empresa com total segurança.</p>
-                <a href="{% url 'jobs:list' %}" class="back-btn">Voltar às vagas</a>
+                <a href="{% url 'jobs:list' %}" class="back-btn">
+                  <i class="fas fa-arrow-left me-2"></i>
+                  Voltar às vagas
+                </a>
               </div>
             </div>
           </div>
