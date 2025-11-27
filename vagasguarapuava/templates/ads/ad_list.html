@@ -6,85 +6,247 @@
 {% block title %}
   Gerenciar Anúncios Inline
 {% endblock title %}
-{% block content %}
-  <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="h4 fw-bold">Anúncios Inline</h2>
-      <a href="{% url 'ads_inline:ad_create' %}"
-         class="btn btn-success btn-lg">Novo Anúncio Inline</a>
-    </div>
-    {% for ad in ads %}
-      <article class="card mb-4 border-0 shadow-lg rounded-4 overflow-hidden ad-inline-card">
-        <div class="row g-0">
-          <!-- Imagem -->
-          <div class="col-md-4 col-lg-3">
-            <picture>
-              {% if ad.image_mobile %}<source media="(max-width: 768px)" srcset="{{ ad.image_mobile.url }}" />{% endif %}
-              <img src="{{ ad.image_desktop.url }}"
-                   class="img-fluid ad-inline-preview"
-                   alt="Anúncio inline: {{ ad.title|default:'Anúncio' }}"
-                   loading="lazy" />
-            </picture>
-          </div>
-          <!-- Conteúdo -->
-          <div class="col-md-8 col-lg-9">
-            <div class="card-body d-flex flex-column h-100">
-              <h3 class="h5 fw-bold text-primary mb-2">{{ ad.title }}</h3>
-              <p class="text-muted small mb-3">
-                De {{ ad.start_date|date:"d/m/Y" }}
-                {% if ad.end_date %}
-                  até {{ ad.end_date|date:"d/m/Y" }}
-                {% else %}
-                  <span class="text-warning">Sem data final</span>
-                {% endif %}
-              </p>
-              <div class="mt-auto d-flex gap-2 flex-wrap">
-                <a href="{% url 'ads_inline:ad_edit' ad.pk %}"
-                   class="btn btn-outline-primary btn-sm">Editar</a>
-                <form method="post"
-                      action="{% url 'ads_inline:ad_delete' ad.pk %}"
-                      class="d-inline"
-                      onsubmit="return confirm('Tem certeza que deseja remover este anúncio inline?');">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-outline-danger btn-sm">Remover</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-    {% empty %}
-      <div class="text-center py-5">
-        <i class="fas fa-bullhorn fa-4x text-muted mb-4 opacity-50"></i>
-        <p class="text-muted fs-5">Nenhum anúncio inline cadastrado ainda.</p>
-        <a href="{% url 'ads_inline:ad_create' %}" class="btn btn-success">Criar o primeiro anúncio inline</a>
-      </div>
-    {% endfor %}
-  </div>
-  <!-- Estilos locais (zero inline style) -->
+{% block extra_head %}
   <style>
-    .ad-inline-card {
+    /* Fundo do dashboard */
+    body {
+      background: linear-gradient(135deg, #0f766e 0%, #164e63 50%, #0c4a6e 100%);
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism padrão */
+    .glass {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
       transition: all 0.3s ease;
     }
 
-    .ad-inline-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.22) !important;
+    .glass:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
     }
 
-    .ad-inline-preview {
-      height: 100%;
-      min-height: 220px;
-      object-fit: cover;
+    /* Header compacto */
+    .glass-header {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 1.25rem 1.5rem;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .glass-header h2 {
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Cartão do anúncio - compacto */
+    .ad-card {
+      overflow: hidden;
+      height: 140px;
+      margin-bottom: 1rem;
+    }
+
+    .ad-card img {
       width: 100%;
-      border-radius: 1rem 0 0 1rem;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
     }
 
+    .ad-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .ad-content {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      color: #ecfdf5;
+    }
+
+    .ad-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+
+    .ad-date {
+      font-size: 0.85rem;
+      color: rgba(236, 253, 245, 0.75);
+      margin-bottom: 0.75rem;
+    }
+
+    .ad-date .warning {
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    /* Botões compactos */
+    .btn-glass {
+      padding: 0.45rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary-glass {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .btn-primary-glass:hover {
+      background: rgba(16, 185, 129, 0.4);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-danger-glass {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger-glass:hover {
+      background: rgba(239, 68, 68, 0.4);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .btn-lg {
+      padding: 0.6rem 1.3rem;
+      font-size: 0.95rem;
+    }
+
+    /* Estado vazio */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: rgba(236, 253, 245, 0.7);
+    }
+
+    .empty-state i {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+
+    .empty-state p {
+      font-size: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Responsivo */
     @media (max-width: 768px) {
-      .ad-inline-preview {
-        min-height: 170px;
-        border-radius: 1rem 1rem 0 0;
+      .glass-header {
+        padding: 1rem 1.25rem;
+      }
+
+      .glass-header h2 {
+        font-size: 1.3rem;
+      }
+
+      .ad-card {
+        height: auto;
+        min-height: 280px;
+      }
+
+      .ad-content {
+        padding: 1.25rem;
+      }
+
+      .btn-glass {
+        width: 100%;
+        justify-content: center;
       }
     }
   </style>
+{% endblock extra_head %}
+{% block content %}
+  <div class="container py-4">
+    <!-- Container principal glass -->
+    <div class="glass">
+      <!-- Header -->
+      <div class="glass-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2>Anúncios Inline</h2>
+        <a href="{% url 'ads:ad_create' %}" class="btn btn-primary-glass btn-lg">
+          <i class="fas fa-plus"></i> Novo Anúncio
+        </a>
+      </div>
+      <!-- Lista de anúncios -->
+      <div class="p-3">
+        {% for ad in ads %}
+          <div class="glass ad-card">
+            <div class="row g-0 h-100">
+              <!-- Imagem -->
+              <div class="col-md-3">
+                <picture>
+                  {% if ad.image_mobile %}<source media="(max-width: 768px)" srcset="{{ ad.image_mobile.url }}" />{% endif %}
+                  <img src="{{ ad.image_desktop.url }}"
+                       alt="{{ ad.title|default:'Anúncio Inline' }}"
+                       loading="lazy" />
+                </picture>
+              </div>
+              <!-- Conteúdo -->
+              <div class="col-md-9">
+                <div class="ad-content">
+                  <div>
+                    <div class="ad-title">{{ ad.title }}</div>
+                    <div class="ad-date">
+                      {{ ad.start_date|date:"d/m/Y" }}
+                      {% if ad.end_date %}
+                        → {{ ad.end_date|date:"d/m/Y" }}
+                      {% else %}
+                        → <span class="warning">sem fim</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'ads:ad_edit' ad.pk %}"
+                       class="btn btn-primary-glass btn-sm">
+                      <i class="fas fa-edit"></i> Editar
+                    </a>
+                    <form method="post"
+                          action="{% url 'ads:ad_delete' ad.pk %}"
+                          class="d-inline"
+                          onsubmit="return confirm('Tem certeza que quer remover este anúncio?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger-glass btn-sm">
+                        <i class="fas fa-trash"></i> Remover
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state">
+            <i class="fas fa-bullhorn"></i>
+            <p>Nenhum anúncio inline cadastrado ainda</p>
+            <a href="{% url 'ad:ad_create' %}" class="btn btn-primary-glass btn-lg">
+              <i class="fas fa-plus"></i> Criar primeiro anúncio
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 {% endblock content %}

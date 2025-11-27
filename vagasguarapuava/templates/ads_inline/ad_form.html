@@ -1,28 +1,219 @@
+<!-- templates/ads/ad_form.html -->
 {% extends "jobs/base.html" %}
 
 {% load crispy_forms_tags %}
 
 {% block title %}
-  {{ title }} - Anúncios Inline
+  {{ title }}
 {% endblock title %}
+{% block extra_head %}
+  <style>
+    /* Fundo gradiente */
+    body {
+      background: linear-gradient(135deg, #0f766e 0%, #164e63 50%, #0c4a6e 100%);
+      min-height: 100vh;
+    }
+
+    /* Card glass principal */
+    .glass-form-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      overflow: hidden;
+    }
+
+    /* Header glass */
+    .glass-form-header {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25));
+      border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 1.75rem 2rem;
+    }
+
+    .glass-form-header h3 {
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin: 0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Body do formulário */
+    .glass-form-body {
+      padding: 2.5rem;
+    }
+
+    /* Estilização de campos do formulário */
+    .glass-form-body label {
+      color: #a7f3d0;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .glass-form-body input:not([type="checkbox"]),
+    .glass-form-body select,
+    .glass-form-body textarea {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ecfdf5;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .glass-form-body input:not([type="checkbox"]):focus,
+    .glass-form-body select:focus,
+    .glass-form-body textarea:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      outline: none;
+    }
+
+    .glass-form-body input::placeholder,
+    .glass-form-body textarea::placeholder {
+      color: rgba(236, 253, 245, 0.5);
+    }
+
+    /* Checkbox customizado */
+    .glass-form-body input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #10b981;
+      border-radius: 6px;
+    }
+
+    .glass-form-body .form-check {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      margin-top: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .glass-form-body .form-check:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-form-body .form-check-label {
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .glass-form-body .form-check-input {
+      margin: 0;
+      float: none;
+    }
+
+    /* Texto de ajuda */
+    .glass-form-body .form-text,
+    .glass-form-body small {
+      color: rgba(236, 253, 245, 0.7);
+      font-size: 0.85rem;
+    }
+
+    /* Botões glass */
+    .btn-glass-success {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      font-weight: 600;
+      padding: 0.65rem 1.5rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-glass-success:hover {
+      background: rgba(16, 185, 129, 0.5);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-glass-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(236, 253, 245, 0.9);
+      font-weight: 600;
+      padding: 0.65rem 1.5rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-glass-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Arquivo de upload customizado */
+    .glass-form-body input[type="file"] {
+      padding: 0.5rem;
+    }
+
+    .glass-form-body input[type="file"]::file-selector-button {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      margin-right: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .glass-form-body input[type="file"]::file-selector-button:hover {
+      background: rgba(16, 185, 129, 0.4);
+      color: white;
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .glass-form-header {
+        padding: 1.5rem;
+      }
+
+      .glass-form-body {
+        padding: 1.5rem;
+      }
+
+      .btn-glass-success,
+      .btn-glass-secondary {
+        width: 100%;
+        padding: 0.65rem;
+      }
+    }
+  </style>
+{% endblock extra_head %}
 {% block content %}
   <div class="container py-5">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <div class="card border-0 shadow-lg rounded-4">
-          <div class="card-header bg-emerald text-white p-4 text-center">
-            <h3 class="h4 fw-bold mb-0">{{ title }}</h3>
+        <div class="glass-form-card">
+          <div class="glass-form-header">
+            <h3>{{ title }}</h3>
           </div>
-          <div class="card-body p-5">
+          <div class="glass-form-body">
             <form method="post" enctype="multipart/form-data">
               {% csrf_token %}
               {{ form|crispy }}
-              <div class="d-flex gap-3 mt-5">
-                <button type="submit" class="btn btn-success btn-lg px-5">
-                  <i class="fas fa-save me-2"></i>Salvar Anúncio
+              <div class="d-flex gap-2 mt-4 flex-wrap">
+                <button type="submit" class="btn btn-glass-success">
+                  <i class="fas fa-save me-2"></i>Salvar
                 </button>
-                <a href="{% url 'ads_inline:ad_list' %}"
-                   class="btn btn-outline-secondary btn-lg px-5">Cancelar</a>
+                <a href="{% url 'ads_inline:ad_list' %}" class="btn btn-glass-secondary">
+                  <i class="fas fa-times me-2"></i>Cancelar
+                </a>
               </div>
             </form>
           </div>
