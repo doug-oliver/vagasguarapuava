@@ -235,7 +235,7 @@ EMAIL_TIMEOUT = 5
 # ADMIN
 # ------------------------------------------------------------------------------
 # Django Admin URL.
-ADMIN_URL = "admin/"
+ADMIN_URL = "dashboardadminapex/"
 # https://docs.djangoproject.com/en/dev/ref/settings/#admins
 ADMINS = [("""Douglas de Oliveira""", "vagasguarapuava@gmail.com")]
 # https://docs.djangoproject.com/en/dev/ref/settings/#managers
