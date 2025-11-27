@@ -526,6 +526,7 @@
   </a>
 {% endblock content %}
 {% block extra_js %}
+  {# djlint:off #}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -533,16 +534,8 @@
       const weeklyCtx = document.getElementById('weeklyChart');
       if (weeklyCtx) {
         // Use template literals ou passe os dados como JSON
-        const days = {
-          {
-            chart_days | safe
-          }
-        };
-        const views = {
-          {
-            chart_views | safe
-          }
-        };
+        const days = {{ chart_days|safe }};
+        const views = {{ chart_views|safe }};
 
         new Chart(weeklyCtx, {
           type: 'bar',
@@ -597,11 +590,7 @@
       // === GRÁFICO DE DONUT (STATUS DAS VAGAS) ===
       const statusCtx = document.getElementById('statusChart');
       if (statusCtx) {
-        const status = {
-          {
-            chart_status | safe
-          }
-        };
+        const status = {{ chart_status|safe }};
 
         new Chart(statusCtx, {
           type: 'doughnut',
@@ -634,5 +623,6 @@
         });
       }
     });
-  </script>
+</script>
+  {# djlint:on #}
 {% endblock extra_js %}
