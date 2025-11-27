@@ -1,0 +1,15 @@
+/* static/css/custom.css */
+.form-control-lg::placeholder {
+    color: #adb5bd;
+    opacity: 1;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    transition: 0.2s;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+.badge {
+    font-size: 0.8rem;
+}

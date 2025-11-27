@@ -1,0 +1,90 @@
+<!-- templates/ads_inline/ad_list.html -->
+{% extends "jobs/base.html" %}
+
+{% load static %}
+
+{% block title %}
+  Gerenciar Anúncios Inline
+{% endblock title %}
+{% block content %}
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="h4 fw-bold">Anúncios Inline</h2>
+      <a href="{% url 'ads_inline:ad_create' %}"
+         class="btn btn-success btn-lg">Novo Anúncio Inline</a>
+    </div>
+    {% for ad in ads %}
+      <article class="card mb-4 border-0 shadow-lg rounded-4 overflow-hidden ad-inline-card">
+        <div class="row g-0">
+          <!-- Imagem -->
+          <div class="col-md-4 col-lg-3">
+            <picture>
+              {% if ad.image_mobile %}<source media="(max-width: 768px)" srcset="{{ ad.image_mobile.url }}" />{% endif %}
+              <img src="{{ ad.image_desktop.url }}"
+                   class="img-fluid ad-inline-preview"
+                   alt="Anúncio inline: {{ ad.title|default:'Anúncio' }}"
+                   loading="lazy" />
+            </picture>
+          </div>
+          <!-- Conteúdo -->
+          <div class="col-md-8 col-lg-9">
+            <div class="card-body d-flex flex-column h-100">
+              <h3 class="h5 fw-bold text-primary mb-2">{{ ad.title }}</h3>
+              <p class="text-muted small mb-3">
+                De {{ ad.start_date|date:"d/m/Y" }}
+                {% if ad.end_date %}
+                  até {{ ad.end_date|date:"d/m/Y" }}
+                {% else %}
+                  <span class="text-warning">Sem data final</span>
+                {% endif %}
+              </p>
+              <div class="mt-auto d-flex gap-2 flex-wrap">
+                <a href="{% url 'ads_inline:ad_edit' ad.pk %}"
+                   class="btn btn-outline-primary btn-sm">Editar</a>
+                <form method="post"
+                      action="{% url 'ads_inline:ad_delete' ad.pk %}"
+                      class="d-inline"
+                      onsubmit="return confirm('Tem certeza que deseja remover este anúncio inline?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Remover</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="text-center py-5">
+        <i class="fas fa-bullhorn fa-4x text-muted mb-4 opacity-50"></i>
+        <p class="text-muted fs-5">Nenhum anúncio inline cadastrado ainda.</p>
+        <a href="{% url 'ads_inline:ad_create' %}" class="btn btn-success">Criar o primeiro anúncio inline</a>
+      </div>
+    {% endfor %}
+  </div>
+  <!-- Estilos locais (zero inline style) -->
+  <style>
+    .ad-inline-card {
+      transition: all 0.3s ease;
+    }
+
+    .ad-inline-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.22) !important;
+    }
+
+    .ad-inline-preview {
+      height: 100%;
+      min-height: 220px;
+      object-fit: cover;
+      width: 100%;
+      border-radius: 1rem 0 0 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .ad-inline-preview {
+        min-height: 170px;
+        border-radius: 1rem 1rem 0 0;
+      }
+    }
+  </style>
+{% endblock content %}

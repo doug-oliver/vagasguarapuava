@@ -1,0 +1,33 @@
+{% extends "jobs/base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block title %}
+  {{ title }} - Anúncios Inline
+{% endblock title %}
+{% block content %}
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-lg rounded-4">
+          <div class="card-header bg-emerald text-white p-4 text-center">
+            <h3 class="h4 fw-bold mb-0">{{ title }}</h3>
+          </div>
+          <div class="card-body p-5">
+            <form method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ form|crispy }}
+              <div class="d-flex gap-3 mt-5">
+                <button type="submit" class="btn btn-success btn-lg px-5">
+                  <i class="fas fa-save me-2"></i>Salvar Anúncio
+                </button>
+                <a href="{% url 'ads_inline:ad_list' %}"
+                   class="btn btn-outline-secondary btn-lg px-5">Cancelar</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

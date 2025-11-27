@@ -1,0 +1,235 @@
+<!-- templates/account/logout.html -->
+{% extends "jobs/base.html" %}
+
+{% load i18n static %}
+
+{% block title %}
+  Sair • Vagas Guarapuava
+{% endblock title %}
+{% block extra_css %}
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f766e 0%, #164e63 50%, #0c4a6e 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Layout centralizado sem inline style */
+    .logout-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      padding-top: 2rem;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      overflow: hidden;
+      animation: slideInUp 0.6s ease-out;
+    }
+
+    .header-logout {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(6, 182, 212, 0.3));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .header-logout i {
+      color: rgba(236, 253, 245, 0.9);
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-logout h1 {
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 1.75rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin-bottom: 0.5rem;
+    }
+
+    .header-logout p {
+      color: rgba(236, 253, 245, 0.9);
+      font-size: 0.95rem;
+    }
+
+    .card-body-logout {
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+
+    .text-lead {
+      color: rgba(236, 253, 245, 0.85);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    /* Botões */
+    .btn-logout-confirm {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.5), rgba(220, 38, 38, 0.5));
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #ecfdf5;
+      font-weight: 700;
+      padding: 0.875rem 2rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-logout-confirm:hover {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.7), rgba(220, 38, 38, 0.7));
+      border-color: rgba(239, 68, 68, 0.8);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-logout-cancel {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.5), rgba(6, 182, 212, 0.5));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #ecfdf5;
+      font-weight: 700;
+      padding: 0.875rem 2rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-logout-cancel:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.7), rgba(6, 182, 212, 0.7));
+      border-color: rgba(16, 185, 129, 0.8);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+      color: #ecfdf5;
+    }
+
+    .buttons-group {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .footer-logout {
+      background: rgba(255, 255, 255, 0.05);
+      border-top: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .footer-text {
+      color: rgba(236, 253, 245, 0.7);
+      font-size: 0.85rem;
+    }
+
+    .heart-icon {
+      color: rgba(239, 68, 68, 0.8);
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsivo */
+    @media (max-width: 576px) {
+      .glass-card {
+        margin: 1rem;
+        border-radius: 16px;
+      }
+
+      .header-logout {
+        padding: 2rem 1rem !important;
+      }
+
+      .header-logout h1 {
+        font-size: 1.5rem;
+      }
+
+      .card-body-logout {
+        padding: 1.5rem 1rem !important;
+      }
+
+      .btn-logout-confirm,
+      .btn-logout-cancel {
+        width: 100%;
+        padding: 0.75rem 1.5rem !important;
+      }
+    }
+
+    @media (min-width: 577px) {
+      .buttons-group {
+        flex-direction: row;
+      }
+
+      .btn-logout-confirm,
+      .btn-logout-cancel {
+        flex: 1;
+      }
+    }
+  </style>
+{% endblock extra_css %}
+{% block content %}
+  <div class="logout-container">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+          <div class="glass-card">
+            <div class="header-logout">
+              <i class="fas fa-sign-out-alt"></i>
+              <h1>Tem certeza que deseja sair?</h1>
+              <p>Você está prestes a encerrar sua sessão</p>
+            </div>
+            <div class="card-body-logout">
+              <p class="text-lead">
+                Sua sessão será encerrada com segurança.
+                <br />
+                Você pode voltar a qualquer momento!
+              </p>
+              <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                {% if redirect_field_value %}
+                  <input type="hidden"
+                         name="{{ redirect_field_name }}"
+                         value="{{ redirect_field_value }}" />
+                {% endif %}
+                <div class="buttons-group mt-4">
+                  <a href="{% url 'jobs:dashboard' %}" class="btn btn-logout-cancel">Não, voltar ao painel</a>
+                  <button type="submit" class="btn btn-logout-confirm">Sim, sair agora</button>
+                </div>
+              </form>
+              <div class="mt-5">
+                <small class="footer-text">
+                  Volte sempre! <i class="fas fa-heart heart-icon"></i>
+                </small>
+              </div>
+            </div>
+            <div class="footer-logout">
+              <small class="footer-text">Portal de Empregos • Guarapuava e região</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

@@ -1,0 +1,116 @@
+<!-- templates/ads_inline/ad_list.html -->
+{% extends "jobs/base.html" %}
+
+{% load static %}
+
+{% block title %}
+  Anúncios Inline - Admin
+{% endblock title %}
+{% block content %}
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-11 col-xl-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="h3 fw-bold text-emerald">Anúncios Inline (entre vagas)</h2>
+          <a href="{% url 'ads_inline:ad_create' %}" class="btn btn-success px-4">Novo Anúncio</a>
+        </div>
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th width="120">Prévia</th>
+                  <th>Título</th>
+                  <th>Status</th>
+                  <th>Período</th>
+                  <th>Estatísticas</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ad in ads %}
+                  <tr>
+                    <td>
+                      {% if ad.image_desktop %}
+                        <img src="{{ ad.image_desktop.url }}"
+                             class="ad-preview-thumb rounded"
+                             alt="Prévia do anúncio: {{ ad.title|default:'Anúncio inline' }}"
+                             loading="lazy" />
+                      {% else %}
+                        <div class="no-image-placeholder">Sem imagem</div>
+                      {% endif %}
+                    </td>
+                    <td class="fw-medium">{{ ad.title }}</td>
+                    <td>
+                      {% if ad.is_active and ad.is_current %}
+                        <span class="badge bg-success">Ativo</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Inativo</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted">
+                      {{ ad.start_date|date:"d/m/Y" }}
+                      {% if ad.end_date %}até {{ ad.end_date|date:"d/m/Y" }}{% endif %}
+                    </td>
+                    <td class="small">
+                      <strong>{{ ad.impressions }}</strong> imp. /
+                      <strong>{{ ad.clicks }}</strong> cliques
+                    </td>
+                    <td class="text-end">
+                      <a href="{% url 'ads_inline:ad_edit' ad.pk %}"
+                         class="btn btn-sm btn-outline-primary"
+                         title="Editar"></a>
+                      <form method="post"
+                            action="{% url 'ads_inline:ad_delete' ad.pk %}"
+                            class="d-inline"
+                            onsubmit="return confirm('Tem certeza que deseja excluir este anúncio?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir"></button>
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">Nenhum anúncio inline cadastrado ainda.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Estilos locais — ZERO inline style -->
+  <style>
+    .ad-preview-thumb {
+      height: 50px;
+      width: 100px;
+      object-fit: cover;
+      border: 2px solid rgba(16, 185, 129, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .ad-preview-thumb:hover {
+      border-color: #10b981;
+      transform: scale(1.05);
+    }
+
+    .no-image-placeholder {
+      height: 50px;
+      width: 100px;
+      background: rgba(0, 0, 0, 0.1);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: rgba(236, 253, 245, 0.5);
+    }
+
+    .table-light {
+      --bs-table-bg: rgba(240, 253, 249, 0.15) !important;
+    }
+  </style>
+{% endblock content %}

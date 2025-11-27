@@ -21,6 +21,10 @@ urlpatterns = [
     # User management
     path("users/", include("vagasguarapuava.users.urls", namespace="users")),
     path("accounts/", include("allauth.urls")),
+    path("jobs/", include("vagasguarapuava.jobs.urls")),
+    # config/urls.py
+    path("ads/", include("vagasguarapuava.ads.urls", namespace="ads")),
+    path("ads-inline/", include("ads_inline.urls", namespace="ads_inline")),
     # Your stuff: custom urls includes go here
     # ...
     # Media files

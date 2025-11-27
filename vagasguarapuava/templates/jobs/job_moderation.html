@@ -1,0 +1,400 @@
+<!-- templates/jobs/job_moderation.html -->
+{% extends "jobs/base.html" %}
+
+{% load humanize %}
+
+{% block title %}
+  Moderação de Vagas • Admin
+{% endblock title %}
+{% block extra_head %}
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f766e 0%, #164e63 60%, #0c4a6e 100%);
+      min-height: 100vh;
+      color: #ecfdf5;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      max-width: 1100px;
+      margin: 2rem auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.7), rgba(220, 38, 38, 0.7));
+      padding: 1.6rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+      padding: 0.5rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* Substitua o bloco de estilos da tabela pelos estilos abaixo */
+
+    table {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    thead {
+      background: rgba(239, 68, 68, 0.55);
+      color: white;
+    }
+
+    thead th {
+      border: none;
+      font-weight: 600;
+      padding: 1rem 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    /* FUNDO VERDE COM ALTO CONTRASTE - AGORA TOTALMENTE LEGÍVEL */
+    tbody tr {
+      background: rgba(16, 185, 129, 0.18) !important;
+      transition: all 0.3s ease;
+      color: #ecfdf5 !important;
+    }
+
+    tbody tr:hover {
+      background: rgba(16, 185, 129, 0.32) !important;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    tbody td {
+      padding: 1.1rem 0.8rem;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      color: #ecfdf5 !important;
+      background: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    /* Linhas inativas: verde bem suave, mas ainda legível */
+    tbody tr.table-inactive {
+      background: rgba(16, 185, 129, 0.08) !important;
+      opacity: 0.85;
+    }
+
+    tbody tr.table-inactive td {
+      background: rgba(16, 185, 129, 0.08) !important;
+    }
+
+    tbody tr.table-inactive:hover {
+      background: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    tbody tr.table-inactive:hover td {
+      background: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    /* Textos com alto contraste */
+    .job-title {
+      font-weight: 700;
+      color: #ecfdf5;
+      text-decoration: none;
+    }
+
+    .job-title:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .company-name {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .company-email {
+      color: #a7f3d0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    /* Textos com alto contraste */
+    .job-title {
+      font-weight: 700;
+      color: #ecfdf5;
+      text-decoration: none;
+    }
+
+    .job-title:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .company-name {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .company-email {
+      color: #a7f3d0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    .badge-status {
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-active {
+      background: rgba(34, 197, 94, 0.6);
+      color: white;
+    }
+
+    .badge-inactive {
+      background: rgba(156, 163, 175, 0.6);
+      color: white;
+    }
+
+    .badge-type {
+      background: rgba(99, 102, 241, 0.6);
+      color: white;
+    }
+
+    .btn-sm-glass {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      font-weight: 600;
+      min-width: 68px;
+    }
+
+    .btn-edit {
+      background: rgba(251, 191, 36, 0.35);
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      color: #ffffff;
+    }
+
+    .btn-edit:hover {
+      background: rgba(251, 191, 36, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.45);
+      border: 1.5px solid rgba(239, 68, 68, 0.7);
+      color: #ffffff;
+    }
+
+    .btn-delete:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+    }
+
+    .pagination {
+      margin: 2rem 0 1.5rem;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .page-link {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ecfdf5;
+      border-radius: 12px !important;
+      padding: 0.6rem 1rem;
+    }
+
+    .page-item.active .page-link {
+      background: #10b981;
+      border-color: #10b981;
+      color: white;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 5rem 2rem;
+      text-align: center;
+      color: rgba(236, 253, 245, 0.7);
+    }
+
+    .empty-state i {
+      font-size: 4.5rem;
+      opacity: 0.4;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Responsivo - vira cards verdes */
+    @media (max-width: 992px) {
+      .glass-card {
+        margin: 1rem;
+        border-radius: 16px;
+      }
+
+      .header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: block;
+        margin-bottom: 1.2rem;
+        padding: 1.3rem;
+        background: rgba(16, 185, 129, 0.22) !important;
+        border-radius: 16px;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+
+      tbody tr:hover {
+        background: rgba(16, 185, 129, 0.35) !important;
+        transform: translateY(-4px);
+      }
+
+      tbody td {
+        display: block;
+        text-align: right;
+        padding: 0.5rem 0;
+        border: none;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: 700;
+        color: #a7f3d0;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+      }
+
+      tbody td:last-child {
+        text-align: center;
+        margin-top: 1rem;
+      }
+    }
+  </style>
+{% endblock extra_head %}
+{% block content %}
+  <div class="container py-4">
+    <div class="glass-card">
+      <div class="header">
+        <h2>Moderação de Vagas</h2>
+        <span class="badge-count">{{ paginator.count|intcomma }} vaga{{ paginator.count|pluralize }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Vaga</th>
+              <th>Empresa</th>
+              <th>Tipo</th>
+              <th>Publicado em</th>
+              <th>Status</th>
+              <th>Visualizações</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+              <tr {% if not job.is_active %}class="table-inactive"{% endif %}>
+                <td data-label="Vaga">
+                  <a href="{% url 'jobs:detail' job.pk %}"
+                     target="_blank"
+                     class="job-title">{{ job.title|truncatechars:50 }}</a>
+                </td>
+                <td data-label="Empresa">
+                  <div class="company-name">{{ job.company.get_full_name|default:job.company.username }}</div>
+                  <div class="company-email">{{ job.company.email }}</div>
+                </td>
+                <td data-label="Tipo">
+                  <span class="badge-status badge-type">{{ job.get_job_type_display }}</span>
+                </td>
+                <td data-label="Publicado">{{ job.created_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Status">
+                  {% if job.is_active %}
+                    <span class="badge-status badge-active">Ativa</span>
+                  {% else %}
+                    <span class="badge-status badge-inactive">Inativa</span>
+                  {% endif %}
+                </td>
+                <td data-label="Views">{{ job.views_count|intcomma }}</td>
+                <td data-label="Ações" class="text-end">
+                  <a href="{% url 'admin:jobs_job_change' job.pk %}"
+                     class="btn btn-sm-glass btn-edit"
+                     target="_blank">Editar</a>
+                  <form method="post"
+                        action="{% url 'jobs:job_delete' job.pk %}"
+                        class="d-inline"
+                        onsubmit="return confirm('EXCLUIR permanentemente?\n\nVaga: {{ job.title|escapejs }}\n\nEssa ação NÃO pode ser desfeita!');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm-glass btn-delete">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="empty-state">
+                  <div class="empty-state">
+                    <h4>Nenhuma vaga encontrada</h4>
+                    <p>Tudo limpo por aqui!</p>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if is_paginated %}
+        <nav class="pagination">
+          <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">Anterior</span>
+              </li>
+            {% endif %}
+            <li class="page-item active">
+              <span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">Próxima</span>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}

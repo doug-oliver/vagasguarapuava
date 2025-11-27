@@ -1,0 +1,18 @@
+<!-- templates/jobs/job_form.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>
+    {% if object %}
+      Editar
+    {% else %}
+      Criar
+    {% endif %}
+    Vaga
+  </h1>
+  <form method="post">
+    {% csrf_token %}  <!-- Segurança contra CSRF -->
+    {{ form.as_p }}  <!-- Renderiza form como parágrafos -->
+    <button type="submit">Salvar</button>
+  </form>
+{% endblock content %}

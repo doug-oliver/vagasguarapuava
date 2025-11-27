@@ -1,0 +1,537 @@
+<!-- templates/jobs/form.html -->
+{% extends "jobs/base.html" %}
+
+{% load widget_tweaks %}
+
+{% block title %}
+  {% if object %}
+    Editar Vaga
+  {% else %}
+    Publicar Nova Vaga
+  {% endif %}
+{% endblock title %}
+{% block extra_head %}
+  <style>
+    /* Container Principal */
+    .form-container {
+      padding: 3rem 0;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    /* Card Glass Principal */
+    .form-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      overflow: hidden;
+    }
+
+    /* Header do Card */
+    .form-header {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(6, 182, 212, 0.3));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") bottom repeat-x;
+      background-size: 200% 100%;
+      animation: wave 15s linear infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes wave {
+      0% {
+        background-position-x: 0;
+      }
+
+      100% {
+        background-position-x: 200%;
+      }
+    }
+
+    .form-header h1 {
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-header p {
+      color: rgba(236, 253, 245, 0.9);
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Body do Card */
+    .form-body {
+      padding: 2.5rem;
+    }
+
+    /* Labels */
+    .form-label {
+      color: #ecfdf5;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .form-label .text-danger {
+      color: #fca5a5 !important;
+    }
+
+    /* Inputs e Selects Glass */
+    .form-control,
+    .form-select {
+      background: rgba(255, 255, 255, 0.15) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      border-radius: 12px !important;
+      color: #ecfdf5 !important;
+      padding: 0.875rem 1.25rem !important;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-control::placeholder {
+      color: rgba(236, 253, 245, 0.5) !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background: rgba(255, 255, 255, 0.2) !important;
+      border-color: rgba(16, 185, 129, 0.6) !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2) !important;
+      outline: none;
+      color: #ecfdf5 !important;
+    }
+
+    /* CORREÇÃO DA SETA DO SELECT */
+    .form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ecfdf5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 1rem center !important;
+      background-size: 16px 12px !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+    }
+
+    .form-select option {
+      background: #0f172a;
+      color: #ecfdf5;
+      padding: 0.5rem;
+    }
+
+    /* Textarea especial */
+    textarea.form-control {
+      min-height: 260px;
+      resize: vertical;
+      line-height: 1.7;
+      font-family: inherit;
+    }
+
+    /* Small text */
+    small.text-muted {
+      color: rgba(236, 253, 245, 0.6) !important;
+      font-size: 0.85rem;
+      display: block;
+      margin-top: 0.5rem;
+    }
+
+    /* CORREÇÃO DO SWITCH - ALINHAMENTO */
+    .form-check {
+      display: flex !important;
+      align-items: center !important;
+      padding-left: 0 !important;
+      margin-bottom: 2rem;
+      min-height: auto !important;
+    }
+
+    .form-check-input {
+      width: 3rem !important;
+      height: 1.5rem !important;
+      background-color: rgba(255, 255, 255, 0.2) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      cursor: pointer;
+      margin-right: 0.75rem !important;
+      margin-top: 0 !important;
+      margin-left: 0 !important;
+      flex-shrink: 0;
+    }
+
+    .form-check-input:checked {
+      background-color: rgba(16, 185, 129, 0.6) !important;
+      border-color: rgba(16, 185, 129, 0.8) !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e") !important;
+    }
+
+    .form-check-input:focus {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2) !important;
+      border-color: rgba(16, 185, 129, 0.6) !important;
+    }
+
+    .form-check-label {
+      color: #ecfdf5;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.5rem;
+    }
+
+    /* Container do Switch para melhor alinhamento */
+    .switch-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 !important;
+      flex: 1;
+    }
+
+    .switch-info {
+      color: rgba(236, 253, 245, 0.7);
+      font-size: 0.9rem;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Botões */
+    .btn-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-cancelar {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ecfdf5;
+      font-weight: 600;
+      padding: 0.875rem 2.5rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-cancelar:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+      color: #ecfdf5;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.7), rgba(6, 182, 212, 0.7));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #ecfdf5;
+      font-weight: 700;
+      padding: 0.875rem 3rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-submit:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(6, 182, 212, 0.9));
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+      color: #ffffff;
+    }
+
+    /* Animações */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Error messages */
+    .errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0 0;
+    }
+
+    .errorlist li {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .form-container {
+        padding: 1.5rem 0;
+      }
+
+      .form-body {
+        padding: 1.5rem;
+      }
+
+      .form-header {
+        padding: 2rem 1.5rem;
+      }
+
+      .form-header h1 {
+        font-size: 1.5rem;
+      }
+
+      .btn-actions {
+        flex-direction: column;
+      }
+
+      .btn-cancelar,
+      .btn-submit {
+        width: 100%;
+        text-align: center;
+      }
+
+      .switch-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .switch-info {
+        text-align: left;
+        font-size: 0.85rem;
+      }
+
+      /* Correção do select no mobile */
+      .form-select {
+        background-position: right 0.75rem center !important;
+      }
+    }
+
+    /* Melhorias para o textarea */
+    .description-hints {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .description-hints ul {
+      color: rgba(236, 253, 245, 0.7);
+      margin: 0;
+      padding-left: 1.5rem;
+    }
+
+    .description-hints li {
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+    }
+  </style>
+{% endblock extra_head %}
+{% block content %}
+  <div class="container form-container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+        <!-- CARD PRINCIPAL -->
+        <div class="form-card">
+          <!-- HEADER -->
+          <div class="form-header">
+            <h1>
+              <i class="fas fa-briefcase me-2"></i>
+              {% if object %}
+                Editar Vaga
+              {% else %}
+                Publicar Nova Vaga
+              {% endif %}
+            </h1>
+            <p>Preencha com atenção • Sua vaga aparecerá imediatamente</p>
+          </div>
+          <!-- BODY -->
+          <div class="form-body">
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <!-- TÍTULO -->
+              <div class="mb-4">
+                <label class="form-label">
+                  Título da Vaga <span class="text-danger">*</span>
+                </label>
+                {{ form.title|add_class:"form-control form-control-lg"|attr:"placeholder:Ex: Analista de RH, Motorista Carreteiro, Desenvolvedor Full Stack" }}
+                {% if form.title.errors %}
+                  <ul class="errorlist">
+                    {% for error in form.title.errors %}<li>{{ error }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+              <!-- TIPO + CIDADE -->
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Tipo de Contratação <span class="text-danger">*</span>
+                  </label>
+                  {{ form.job_type|add_class:"form-select form-select-lg" }}
+                  {% if form.job_type.errors %}
+                    <ul class="errorlist">
+                      {% for error in form.job_type.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Cidade da Vaga <span class="text-danger">*</span>
+                  </label>
+                  {{ form.city|add_class:"form-control form-control-lg"|attr:"placeholder:Guarapuava, PR"|attr:"required" }}
+                  <small class="text-muted">Obrigatório • Local onde o candidato irá trabalhar</small>
+                  {% if form.city.errors %}
+                    <ul class="errorlist">
+                      {% for error in form.city.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              </div>
+              <!-- DESCRIÇÃO -->
+              <div class="mb-4">
+                <label class="form-label">
+                  Descrição Completa da Vaga <span class="text-danger">*</span>
+                </label>
+                <textarea name="description"
+                          id="id_description"
+                          rows="15"
+                          class="form-control"
+                          placeholder="• Principais atividades do cargo • Requisitos obrigatórios e desejáveis • Experiência necessária • Benefícios oferecidos (vale-alimentação, plano de saúde, etc) • Horário de trabalho • Forma de contratação • Salário ou faixa salarial (opcional)"
+                          required>{% if form.description.value %}{{ form.description.value }}{% endif %}</textarea>
+                <div class="description-hints">
+                  <small class="text-muted">
+                    <strong>Dicas para uma boa descrição:</strong>
+                  </small>
+                  <ul>
+                    <li>Use bullet points (•) para listar informações</li>
+                    <li>Seja claro sobre requisitos e responsabilidades</li>
+                    <li>Mencione benefícios e forma de trabalho</li>
+                  </ul>
+                </div>
+                {% if form.description.errors %}
+                  <ul class="errorlist">
+                    {% for error in form.description.errors %}<li>{{ error }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+              <!-- EMAIL -->
+              <div class="mb-4">
+                <label class="form-label">
+                  E-mail para Receber Currículos <span class="text-danger">*</span>
+                </label>
+                {{ form.email_contact|add_class:"form-control form-control-lg"|attr:"placeholder:rh@suaempresa.com.br" }}
+                <small class="text-muted">Os candidatos enviarão o currículo para este e-mail</small>
+                {% if form.email_contact.errors %}
+                  <ul class="errorlist">
+                    {% for error in form.email_contact.errors %}<li>{{ error }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+              <!-- STATUS - CORRIGIDO -->
+              <div class="switch-container">
+                <label class="switch-label">
+                  {{ form.is_active|add_class:"form-check-input" }}
+                  <span class="form-check-label">
+                    <i class="fas fa-check-circle"></i>Vaga ativa e visível no site
+                  </span>
+                </label>
+                <div class="switch-info">
+                  {% if form.is_active.value %}
+                    <i class="fas fa-eye text-success"></i> Visível
+                  {% else %}
+                    <i class="fas fa-eye-slash text-muted"></i> Ocultada
+                  {% endif %}
+                </div>
+              </div>
+              <!-- BOTÕES -->
+              <div class="btn-actions">
+                <a href="{% url 'jobs:list' %}" class="btn-cancelar">
+                  <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn-submit">
+                  <i class="fas fa-{% if object %}save{% else %}plus-circle{% endif %} me-2"></i>
+                  {% if object %}
+                    Atualizar Vaga
+                  {% else %}
+                    Publicar Vaga Agora
+                  {% endif %}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Script para melhorar a experiência do switch
+    document.addEventListener('DOMContentLoaded', function() {
+      const switchInput = document.querySelector('#{{ form.is_active.id_for_label }}');
+      const switchInfo = document.querySelector('.switch-info');
+
+      if (switchInput && switchInfo) {
+        // Atualizar estado inicial
+        updateSwitchState(switchInput.checked);
+
+        // Atualizar quando mudar
+        switchInput.addEventListener('change', function() {
+          updateSwitchState(this.checked);
+        });
+
+        function updateSwitchState(isActive) {
+          if (isActive) {
+            switchInfo.innerHTML = '<i class="fas fa-eye text-success"></i> Visível para candidatos';
+          } else {
+            switchInfo.innerHTML = '<i class="fas fa-eye-slash text-muted"></i> Ocultada do site';
+          }
+        }
+      }
+    });
+  </script>
+{% endblock content %}

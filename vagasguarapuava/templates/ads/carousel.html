@@ -1,0 +1,123 @@
+<!-- templates/ads/carousel.html -->
+{% load static %}
+
+{% if ads %}
+  <div class="ad-carousel-fullwidth mb-0">
+    <div id="adCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        {% for ad in ads %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <a href="{% url 'ads:click' ad.pk %}"
+               target="{{ ad.target|default:'_blank' }}"
+               class="d-block w-100 ad-link"
+               data-ad-id="{{ ad.pk }}">
+              <picture>
+                <source media="(max-width: 768px)"
+                        srcset="{{ ad.image_mobile.url|default:ad.image_desktop.url }}" />
+                <source media="(min-width: 769px)" srcset="{{ ad.image_desktop.url }}" />
+                <img src="{{ ad.image_desktop.url }}"
+                     class="d-block w-100 carousel-ad-image"
+                     alt="{{ ad.title|default:'Anúncio em destaque' }}"
+                     loading="lazy" />
+              </picture>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+      {% if ads|length > 1 %}
+        <button class="carousel-control-prev"
+                type="button"
+                data-bs-target="#adCarousel"
+                data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next"
+                type="button"
+                data-bs-target="#adCarousel"
+                data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Próximo</span>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+  <!-- Registra impressão automática (mais simples e confiável) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const carousel = document.getElementById('adCarousel');
+      if (!carousel) return;
+
+      function trackImpression(adId) {
+        if (adId) {
+          fetch(`/ads/impression/${adId}/`).catch(() => {});
+        }
+      }
+
+      // Impressão do slide ativo (ao carregar e ao trocar)
+      function logActiveAd() {
+        const activeLink = carousel.querySelector('.carousel-item.active .ad-link');
+        if (activeLink) {
+          trackImpression(activeLink.dataset.adId);
+        }
+      }
+
+      // Primeira impressão
+      logActiveAd();
+
+      // Toda vez que trocar de slide
+      carousel.addEventListener('slid.bs.carousel', logActiveAd);
+    });
+  </script>
+  <style>
+    /* FULL-WIDTH + COLADO NA NAVBAR */
+    .ad-carousel-fullwidth {
+      width: 100vw;
+      position: relative;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      margin-top: -1px !important;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ad-carousel-fullwidth .carousel {
+      border-radius: 0 !important;
+    }
+
+    .carousel-ad-image {
+      width: 100%;
+      height: 500px;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .ad-link:hover .carousel-ad-image {
+      transform: scale(1.03);
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .carousel-ad-image {
+        height: 300px;
+      }
+    }
+
+    /* Controles elegantes */
+    .carousel-control-prev,
+    .carousel-control-next {
+      width: 5%;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0.8;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-control-prev:hover,
+    .carousel-control-next:hover {
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 1;
+    }
+  </style>
+{% endif %}
