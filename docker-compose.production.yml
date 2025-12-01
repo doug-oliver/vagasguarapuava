@@ -20,10 +20,19 @@ services:
     env_file:
       - ./.envs/.production/.django
       - ./.envs/.production/.postgres
-    command: /start
+    command: >
+      sh -c "
+      mkdir -p /app/staticfiles /app/mediafiles &&
+      chown -R django:django /app/staticfiles /app/mediafiles &&
+      /start
+      "
     volumes:
       - ./staticfiles:/app/staticfiles:rw
       - ./mediafiles:/app/mediafiles:rw
+    user: "django"  # Usuário dentro do container
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DJANGO_SETTINGS_MODULE=config.settings.production
     networks:
       - backend
       - traefik-public
@@ -43,10 +52,14 @@ services:
       - production_postgres_data_backups:/backups
     env_file:
       - ./.envs/.production/.postgres
+    environment:
+      - POSTGRES_USER=vagasguarapuava
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      - POSTGRES_DB=vagasguarapuava
     networks:
       - backend
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U vagasguarapuava"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -57,22 +70,24 @@ services:
       dockerfile: ./compose/production/traefik/Dockerfile
     image: vagasguarapuava_production_traefik
     depends_on:
-      django:
-        condition: service_healthy
+      - django
     volumes:
       - production_traefik:/etc/traefik/acme
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - '0.0.0.0:80:80'
       - '0.0.0.0:443:443'
+    networks:
+      - traefik-public
+      - backend
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.django.rule=Host(`vagasguarapuava.com.br`)"
       - "traefik.http.routers.django.entrypoints=web"
+      - "traefik.http.routers.django-secure.entrypoints=websecure"
+      - "traefik.http.routers.django-secure.tls=true"
+      - "traefik.http.routers.django-secure.tls.certresolver=letsencrypt"
       - "traefik.http.services.django.loadbalancer.server.port=5000"
-    networks:
-      - traefik-public
-      - backend
 
   redis:
     image: docker.io/redis:7.2-alpine
@@ -98,7 +113,7 @@ services:
     networks:
       - backend
     deploy:
-      replicas: 0  # Só executa manualmente quando necessário
+      replicas: 0
 
 networks:
   backend:
