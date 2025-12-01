@@ -1,24 +1,46 @@
+version: '3.8'
+
 volumes:
   production_postgres_data: {}
   production_postgres_data_backups: {}
   production_traefik: {}
-
-
+  redis_data: {}
 
 services:
   django:
     build:
       context: .
       dockerfile: ./compose/production/django/Dockerfile
-
     image: vagasguarapuava_production_django
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     env_file:
       - ./.envs/.production/.django
       - ./.envs/.production/.postgres
-    command: /start
+    command: >
+      sh -c "
+      mkdir -p /app/staticfiles /app/mediafiles &&
+      chown -R django:django /app/staticfiles /app/mediafiles &&
+      /start
+      "
+    volumes:
+      - ./staticfiles:/app/staticfiles:rw
+      - ./mediafiles:/app/mediafiles:rw
+    user: "django"  # Usuário dentro do container
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DJANGO_SETTINGS_MODULE=config.settings.production
+    networks:
+      - backend
+      - traefik-public
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   postgres:
     build:
@@ -30,6 +52,17 @@ services:
       - production_postgres_data_backups:/backups
     env_file:
       - ./.envs/.production/.postgres
+    environment:
+      - POSTGRES_USER=vagasguarapuava
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      - POSTGRES_DB=vagasguarapuava
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vagasguarapuava"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   traefik:
     build:
@@ -40,13 +73,34 @@ services:
       - django
     volumes:
       - production_traefik:/etc/traefik/acme
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - '0.0.0.0:80:80'
       - '0.0.0.0:443:443'
+    networks:
+      - traefik-public
+      - backend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.django.rule=Host(`vagasguarapuava.com.br`)"
+      - "traefik.http.routers.django.entrypoints=web"
+      - "traefik.http.routers.django-secure.entrypoints=websecure"
+      - "traefik.http.routers.django-secure.tls=true"
+      - "traefik.http.routers.django-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.services.django.loadbalancer.server.port=5000"
 
   redis:
-    image: docker.io/redis:7.2
-
+    image: docker.io/redis:7.2-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   awscli:
     build:
@@ -56,3 +110,13 @@ services:
       - ./.envs/.production/.django
     volumes:
       - production_postgres_data_backups:/backups:z
+    networks:
+      - backend
+    deploy:
+      replicas: 0
+
+networks:
+  backend:
+    driver: bridge
+  traefik-public:
+    driver: bridge
