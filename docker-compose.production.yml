@@ -75,8 +75,8 @@ services:
       - production_traefik:/etc/traefik/acme
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
-      - '0.0.0.0:80:80'
-      - '0.0.0.0:443:443'
+      - "8080:80"
+      - "8443:443"
     networks:
       - traefik-public
       - backend
