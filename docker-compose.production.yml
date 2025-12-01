@@ -1,15 +1,16 @@
-version: '3.8'
-
 volumes:
   production_postgres_data: {}
   production_postgres_data_backups: {}
   production_traefik: {}
+
+
 
 services:
   django:
     build:
       context: .
       dockerfile: ./compose/production/django/Dockerfile
+
     image: vagasguarapuava_production_django
     depends_on:
       - postgres
@@ -18,12 +19,6 @@ services:
       - ./.envs/.production/.django
       - ./.envs/.production/.postgres
     command: /start
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
-    networks:
-      - traefik-public
-      - default
 
   postgres:
     build:
@@ -35,8 +30,6 @@ services:
       - production_postgres_data_backups:/backups
     env_file:
       - ./.envs/.production/.postgres
-    networks:
-      - default
 
   traefik:
     build:
@@ -47,20 +40,13 @@ services:
       - django
     volumes:
       - production_traefik:/etc/traefik/acme
-      - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - '0.0.0.0:80:80'
       - '0.0.0.0:443:443'
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
-    networks:
-      - traefik-public
 
   redis:
     image: docker.io/redis:7.2
-    networks:
-      - default
+
 
   awscli:
     build:
@@ -70,11 +56,3 @@ services:
       - ./.envs/.production/.django
     volumes:
       - production_postgres_data_backups:/backups:z
-    networks:
-      - default
-
-networks:
-  traefik-public:
-    external: true
-  default:
-    driver: bridge
