@@ -4,6 +4,7 @@ volumes:
   production_postgres_data: {}
   production_postgres_data_backups: {}
   production_traefik: {}
+  redis_data: {}
 
 services:
   django:
@@ -104,9 +105,3 @@ networks:
     driver: bridge
   traefik-public:
     driver: bridge
-
-volumes:
-  production_postgres_data:
-  production_postgres_data_backups:
-  production_traefik:
-  redis_data:
